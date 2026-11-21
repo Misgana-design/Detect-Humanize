@@ -254,7 +254,11 @@ export function HumanizerWorkspace({
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     if (isDefaultTargets) {
-      window.open("https://quillbot.com/ai-content-detector", "_blank", "noopener,noreferrer");
+      window.open(
+        "https://www.grammarly.com/ai-detector",
+        "_blank",
+        "noopener,noreferrer",
+      );
     }
   };
 
