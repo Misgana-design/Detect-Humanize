@@ -48,7 +48,7 @@ export const PLAN_DEFINITIONS: Record<BillingTier, PlanDefinition> = {
     href: "/signup",
     supportedCadences: ["free"],
     prices: { free: 0 },
-    maxWordsPerInput: 500,
+    maxWordsPerInput: 250,
     wordQuota: 250,
     quotaPeriod: "month",
     features: [

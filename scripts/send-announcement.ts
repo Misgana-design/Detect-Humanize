@@ -95,7 +95,7 @@ function buildEmail(firstName: string): string {
 
                 <!-- Intro -->
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:#334155;">
-                  Thanks for trying Text Humanica. I&rsquo;m the founder, and I&rsquo;m trying to make it actually useful.
+                  Thanks for trying Text Humanica. I&rsquo;m the founder, and we are trying to make it actually useful.
                 </p>
 
                 <!-- Question -->

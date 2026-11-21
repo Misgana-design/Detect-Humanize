@@ -101,7 +101,7 @@ export const blogPosts: BlogPost[] = [
           headers: ["Feature", "Free plan", "Pro plan"],
           rows: [
             ["Words per month", "250", "20,000"],
-            ["Max words per input", "500", "1,500"],
+            ["Max words per input", "250", "1,500"],
             ["Humanization stages", "Single stage", "3-stage pipeline"],
             ["Tones", "Casual only", "All 8 tones"],
             ["File upload", "Yes", "Yes (PDF, DOCX, TXT)"],
@@ -138,7 +138,7 @@ export const blogPosts: BlogPost[] = [
           headers: ["Feature", "Free tier"],
           rows: [
             ["Words per month", "250"],
-            ["Max words per input", "500"],
+            ["Max words per input", "250"],
             ["AI detection", "Yes (about 90% accuracy)"],
             ["Humanization", "Single stage, Casual tone"],
             ["File upload", "Yes"],
@@ -156,11 +156,11 @@ export const blogPosts: BlogPost[] = [
             ["QuillBot", "Basic", "Paraphrase only", "No"]
           ]
         } },
-      { heading: "Limitations of free plans", body: "Every free AI tool has limits. Text Humanica's free plan caps at 250 words/month and 500 words per input, with single-stage humanization only. For students with longer documents or writers processing content regularly, upgrading to a paid plan is worth it because the 3-stage pipeline delivers meaningfully higher bypass rates.",
+      { heading: "Limitations of free plans", body: "Every free AI tool has limits. Text Humanica's free plan caps at 250 words/month and 250 words per input, with single-stage humanization only. For students with longer documents or writers processing content regularly, upgrading to a paid plan is worth it because the 3-stage pipeline delivers meaningfully higher bypass rates.",
         bullets: [
           "Word quotas mean you cannot process a full thesis in one go on the free tier.",
           "Single-stage humanization scores higher on detectors than nothing, but lower than the 3-stage pipeline.",
-          "500 words per input forces you to split long documents.",
+          "250 words per input forces you to split long documents.",
           "Paid plans unlock all tones, higher per-input limits, and priority processing."
         ] },
       { heading: "When to upgrade from free", body: "If you are submitting academic work, processing more than 250 words per month, or need the highest bypass rates against [Turnitin](/tools/vs-turnitin) and [Originality.ai](/tools/vs-originality-ai), the Pro plan is the right move at 19.99/month for 20,000 words. For lighter needs, the Basic plan at 5.99/month covers 4,000 words with all tones and full history. Compare all tiers on the [pricing page](/pricing)." }

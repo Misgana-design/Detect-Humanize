@@ -89,7 +89,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How many words can I humanize at once?",
-    a: "Free and Basic plans support up to 500 words per input. Pro supports 1,500 words. Ultra supports 2,500 words.",
+    a: "Free allows up to 250 words per input. Basic allows 500 words. Pro supports 1,500 words. Ultra supports 2,500 words.",
   },
 ];
 

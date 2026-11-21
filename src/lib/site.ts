@@ -75,7 +75,7 @@ export const faqEntries = [
   {
     question: "Is there a word limit per input?",
     answer:
-      "Yes. Free and Basic plans allow up to 500 words per input. Pro allows 1,500 words. Ultra allows 2,500 words. Pro Weekly allows 1,000 words. For longer texts, we recommend splitting them into sections and processing each separately.",
+      "Yes. Free allows up to 250 words per input. Basic allows 500 words. Pro allows 1,500 words. Ultra allows 2,500 words. Pro Weekly allows 1,000 words. For longer texts, we recommend splitting them into sections and processing each separately.",
   },
 ];
 
