@@ -798,6 +798,9 @@ export function HumanizerWorkspace({
                 </span>
                 <span className="text-xs text-slate-400">{isFree ? "1-pass" : "3-pass"} pipeline · ready to use</span>
               </div>
+              <p className="px-1 text-xs text-slate-400">
+                If flagged as AI, humanize it again until it reads like human.
+              </p>
             </section>
           )}
         </div>
