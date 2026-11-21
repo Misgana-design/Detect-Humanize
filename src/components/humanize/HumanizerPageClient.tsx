@@ -131,7 +131,7 @@ function QuotaExceededModal({
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
                 {isFree
-                  ? "The Free plan includes 500 words per month. Upgrade your plan to keep humanizing."
+                  ? "The Free plan includes 250 words per month. Upgrade your plan to keep humanizing."
                   : `Your ${planName} plan quota for this period is used up. Extra credits apply on top of your plan and never expire.`}
               </p>
             </div>
@@ -216,7 +216,7 @@ export function HumanizerWorkspace({
   });
   const [documentId] = useState<string | null>(() => resolveInitialDocId());
   const [copied, setCopied] = useState(false);
-  const [detectorTarget, setDetectorTarget] = useState<DetectorTarget>("other");
+  const [detectorTarget, setDetectorTarget] = useState<DetectorTarget>("quillbot-grammarly");
 
   const { mutate, data, isPending, error, streamedText } = useHumanizer();
   const { data: profile } = useProfile();
@@ -237,11 +237,24 @@ export function HumanizerWorkspace({
     if (quotaExceeded) setShowQuotaModal(true);
   }, [quotaExceeded]);
 
+  // Task 2: Lock ZeroGPT for free users; force them off the "other" target.
+  const zeroGPTLocked = isFree;
+  useEffect(() => {
+    if (isFree && detectorTarget === "other") {
+      setDetectorTarget("quillbot-grammarly");
+    }
+  }, [isFree, detectorTarget]);
+
+  // Task 4: Conditional copy button label and behavior.
+  const isDefaultTargets = detectorTarget === "quillbot-grammarly";
+
   const handleCopy = async () => {
-    if (data?.humanizedText) {
-      await navigator.clipboard.writeText(data.humanizedText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+    if (!data?.humanizedText) return;
+    await navigator.clipboard.writeText(data.humanizedText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+    if (isDefaultTargets) {
+      window.open("https://quillbot.com/ai-content-detector", "_blank", "noopener,noreferrer");
     }
   };
 
@@ -405,25 +418,47 @@ export function HumanizerWorkspace({
       <div className={`mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${isHomeVariant ? "shadow-indigo-100/60" : ""}`}>
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-semibold text-slate-700">Bypass Target</span>
-          <span className="text-xs text-slate-400">Which tool to write past</span>
+          {isFree ? (
+            <a href="/pricing" className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">
+              <Lock size={10} /> Upgrade to unlock ZeroGPT
+            </a>
+          ) : (
+            <span className="text-xs text-slate-400">Which tool to write past</span>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
-          {/* ── Standard humanizer ── */}
-          <button
-            onClick={() => setDetectorTarget("other")}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all hover:cursor-pointer ${
-              detectorTarget === "other"
-                ? "border-indigo-300 bg-indigo-600 text-white shadow-md shadow-indigo-100"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
-            }`}
-          >
-            {/* Generic detector icon */}
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="8" cy="8" r="3" fill="currentColor" />
-            </svg>
-            ZeroGPT
-          </button>
+          {/* ── Standard humanizer / ZeroGPT ── */}
+          {zeroGPTLocked ? (
+            <button
+              disabled
+              title="Upgrade to unlock ZeroGPT bypass"
+              className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
+            >
+              <Lock size={11} className="shrink-0" />
+              {/* Generic detector icon */}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="8" cy="8" r="3" fill="currentColor" />
+              </svg>
+              ZeroGPT
+            </button>
+          ) : (
+            <button
+              onClick={() => setDetectorTarget("other")}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all hover:cursor-pointer ${
+                detectorTarget === "other"
+                  ? "border-indigo-300 bg-indigo-600 text-white shadow-md shadow-indigo-100"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
+              }`}
+            >
+              {/* Generic detector icon */}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="8" cy="8" r="3" fill="currentColor" />
+              </svg>
+              ZeroGPT
+            </button>
+          )}
 
           {/* ── QuillBot + Grammarly ── */}
           <button
@@ -504,7 +539,7 @@ export function HumanizerWorkspace({
                       You&apos;ve used your free quota
                     </p>
                     <p className="mt-1 text-sm leading-6 text-slate-600">
-                      The Free plan includes 500 words per month. Upgrade to
+                      The Free plan includes 250 words per month. Upgrade to
                       Basic, Pro, or Ultra for up to 45,000 words per month and
                       unlock every tone.
                     </p>
@@ -696,7 +731,7 @@ export function HumanizerWorkspace({
                       </>
                     ) : (
                       <>
-                        <Copy size={16} /> Copy Result
+                        <Copy size={16} /> {isDefaultTargets ? "Copy and Verify" : "Copy Result"}
                       </>
                     )}
                   </button>
@@ -724,7 +759,7 @@ export function HumanizerWorkspace({
               disabled
               className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-400 opacity-50"
             >
-              <Copy size={16} /> Copy Result
+              <Copy size={16} /> {isDefaultTargets ? "Copy and Verify" : "Copy Result"}
             </button>
           )}
 

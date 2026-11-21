@@ -541,12 +541,17 @@ const PARAGRAPH_CHUNK_SIZES: Record<HumanizerTier, number> = {
 };
 
 /**
- * Splits text into chunks of whole paragraphs.
+ * Splits text into chunks of whole paragraphs, keeping each heading fused
+ * with the paragraph that follows it.
  *
  * - Normalises both \n\n and single \n paragraph separators.
  * - Filters out empty strings produced by extra blank lines.
  * - Falls back to [text] when no paragraph breaks are found.
- * - Groups consecutive paragraphs into chunks of `size` paragraphs each.
+ * - Detects heading blocks: a paragraph is treated as a heading when it is
+ *   short (≤ 80 chars) and contains no terminal sentence punctuation (.!?).
+ *   Heading blocks are fused with the paragraph that immediately follows them
+ *   so a heading is never sent to the model separated from its own body.
+ * - Groups the resulting fused blocks into chunks of `size` blocks each.
  */
 function splitIntoParagraphChunks(text: string, size: number): string[] {
   const paragraphs = text
@@ -557,9 +562,29 @@ function splitIntoParagraphChunks(text: string, size: number): string[] {
   // No paragraph structure — treat as a single chunk.
   if (paragraphs.length <= 1) return [text];
 
+  // Detect whether a paragraph block is a heading (short, no sentence-end).
+  const isHeading = (p: string): boolean =>
+    p.length <= 80 && !/[.!?]$/.test(p.trimEnd());
+
+  // Fuse each heading with the paragraph that immediately follows it.
+  const fused: string[] = [];
+  let i = 0;
+  while (i < paragraphs.length) {
+    if (isHeading(paragraphs[i]) && i + 1 < paragraphs.length) {
+      fused.push(paragraphs[i] + "\n\n" + paragraphs[i + 1]);
+      i += 2;
+    } else {
+      fused.push(paragraphs[i]);
+      i += 1;
+    }
+  }
+
+  if (fused.length <= 1) return [text];
+
+  // Group fused blocks into chunks of `size` blocks each.
   const chunks: string[] = [];
-  for (let i = 0; i < paragraphs.length; i += size) {
-    chunks.push(paragraphs.slice(i, i + size).join("\n\n"));
+  for (let j = 0; j < fused.length; j += size) {
+    chunks.push(fused.slice(j, j + size).join("\n\n"));
   }
   return chunks;
 }

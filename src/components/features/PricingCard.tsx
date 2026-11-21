@@ -19,7 +19,7 @@ export default function PricingPage() {
           title="Free"
           price="0"
           features={[
-            "500 words / month",
+            "250 words / month",
             "Basic Detection",
             "Community Support",
           ]}
