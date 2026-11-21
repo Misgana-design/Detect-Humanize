@@ -9,11 +9,97 @@ import {
   getPlanDefinitions,
   getPlanPrice,
   type BillingCadence,
+  type PlanDefinition,
   type PricingToggleCadence,
 } from "@/lib/billing/plans";
 
 interface PricingCardsSectionProps {
   headingLevel?: "h1" | "h2";
+}
+
+// ── Annual confirmation modal ────────────────────────────────────────────────
+
+interface AnnualConfirmModalProps {
+  plan: PlanDefinition;
+  yearlyAmount: number;
+  monthlyAmount: number;
+  onConfirmYearly: () => void;
+  onSwitchMonthly: () => void;
+  onDismiss: () => void;
+}
+
+function AnnualConfirmModal({
+  plan,
+  yearlyAmount,
+  monthlyAmount,
+  onConfirmYearly,
+  onSwitchMonthly,
+  onDismiss,
+}: AnnualConfirmModalProps) {
+  const annualTotal = (yearlyAmount * 12).toFixed(2);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm billing period"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+        onClick={onDismiss}
+      />
+
+      {/* Panel */}
+      <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-slate-200 text-center">
+        {/* Icon */}
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50">
+          <Sparkles className="h-6 w-6 text-indigo-600" />
+        </div>
+
+        {/* Heading */}
+        <h2 className="text-xl font-bold text-slate-900">
+          Did you mean to purchase a monthly plan?
+        </h2>
+
+        {/* Sub-copy: clarify what they're about to pay annually */}
+        <p className="mt-3 text-sm text-slate-500 leading-relaxed">
+          You selected the <strong className="text-slate-700">annual</strong> plan —
+          you&apos;ll be charged{" "}
+          <strong className="text-slate-900">${annualTotal}</strong> today for 12 months.
+        </p>
+        <p className="mt-1.5 text-sm text-slate-500">
+          Or subscribe monthly for{" "}
+          <strong className="text-slate-900">${monthlyAmount} / month</strong> — cancel anytime.
+        </p>
+
+        {/* Monthly CTA (primary) */}
+        <button
+          onClick={onSwitchMonthly}
+          className="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-indigo-100 transition hover:bg-indigo-700 hover:cursor-pointer"
+        >
+          Subscribe monthly — ${monthlyAmount}/mo
+        </button>
+
+        {/* Yearly confirm (secondary) */}
+        <button
+          onClick={onConfirmYearly}
+          className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:cursor-pointer"
+        >
+          Continue with annual — ${annualTotal}/yr
+        </button>
+
+        {/* Dismiss */}
+        <button
+          onClick={onDismiss}
+          className="mt-3 text-sm text-slate-400 hover:text-slate-600 hover:cursor-pointer transition"
+        >
+          No thanks
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -34,6 +120,13 @@ export function PricingCardsSection({
 
   const { data: profile } = useProfile();
   const currentTier = profile?.subscription_tier ?? null;
+
+  // ── Annual confirm modal state ──────────────────────────────────────────
+  const [annualConfirm, setAnnualConfirm] = useState<{
+    plan: PlanDefinition;
+    yearlyAmount: number;
+    monthlyAmount: number;
+  } | null>(null);
 
   const startCheckout = async (tier: string, cadence: BillingCadence) => {
     if (tier === "free" || cadence === "free") {
@@ -65,10 +158,51 @@ export function PricingCardsSection({
     }
   };
 
+  // Called when a card CTA is clicked. When the billing view is yearly and
+  // the plan has a monthly price, intercept with the confirmation modal so
+  // users understand they're paying the annual total — not the monthly rate.
+  const handleCtaClick = (plan: PlanDefinition) => {
+    const pricing = getPlanPrice(plan, billingView);
+
+    if (
+      billingView === "yearly" &&
+      pricing.cadence === "yearly" &&
+      plan.prices.monthly != null &&
+      plan.prices.yearly != null
+    ) {
+      setAnnualConfirm({
+        plan,
+        yearlyAmount: plan.prices.yearly,
+        monthlyAmount: plan.prices.monthly,
+      });
+      return;
+    }
+
+    void startCheckout(plan.tier, pricing.cadence);
+  };
+
   const Heading = headingLevel;
 
   return (
     <>
+      {/* ── Annual confirm modal ── */}
+      {annualConfirm && (
+        <AnnualConfirmModal
+          plan={annualConfirm.plan}
+          yearlyAmount={annualConfirm.yearlyAmount}
+          monthlyAmount={annualConfirm.monthlyAmount}
+          onConfirmYearly={() => {
+            setAnnualConfirm(null);
+            void startCheckout(annualConfirm.plan.tier, "yearly");
+          }}
+          onSwitchMonthly={() => {
+            setAnnualConfirm(null);
+            void startCheckout(annualConfirm.plan.tier, "monthly");
+          }}
+          onDismiss={() => setAnnualConfirm(null)}
+        />
+      )}
+
       {/* ── Social proof bar ── */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
@@ -303,9 +437,7 @@ export function PricingCardsSection({
                     ) : (
                       <button
                         disabled={pendingTier === plan.tier}
-                        onClick={() =>
-                          void startCheckout(plan.tier, pricing.cadence)
-                        }
+                        onClick={() => handleCtaClick(plan)}
                         className={`w-full rounded-xl px-4 py-3 text-sm font-bold transition hover:cursor-pointer ${
                           plan.featured
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-100 hover:bg-indigo-700"
