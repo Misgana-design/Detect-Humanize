@@ -256,10 +256,14 @@ export async function POST(req: Request) {
           : "pro";
 
     // ── Stream via the Vercel AI SDK ─────────────────────────────────────
-    if (detectorTarget === "quillbot-grammarly") {
-      // QuillbotGrammarlyService.rewriteStream returns a Response directly
-      // (it handles paragraph chunking internally and builds its own stream).
-      return QuillbotGrammarlyService.rewriteStream(
+    // QuillbotGrammarlyService is now the default for all tiers and all users.
+    // The ZeroGPT / "other" branch below is preserved but intentionally
+    // unreachable: it requires dedicated fine-tuning before it is ready.
+    // To re-enable it, change the condition to:
+    //   if (detectorTarget === "other")
+    if (false && detectorTarget === "other") {
+      // ZeroGPT bypass — not yet production-ready, kept for future use.
+      return HumanizerService.rewriteStream(
         text,
         tone,
         humanizerTier,
@@ -270,9 +274,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // HumanizerService.rewriteStream returns a Response directly
-    // (paragraph chunking is handled internally).
-    return HumanizerService.rewriteStream(
+    // QuillbotGrammarlyService handles all live traffic.
+    return QuillbotGrammarlyService.rewriteStream(
       text,
       tone,
       humanizerTier,

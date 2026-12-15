@@ -535,9 +535,9 @@ Output ONLY the rewritten text as plain text. Do not wrap it in JSON or markdown
 // Paragraphs per chunk by tier. Each chunk is a group of whole paragraphs
 // processed as one AI call, so sentence boundaries are never cut mid-paragraph.
 const PARAGRAPH_CHUNK_SIZES: Record<HumanizerTier, number> = {
-  free:  1,
-  basic: 2,
-  pro:   3,
+  free:  0,
+  basic: 3,
+  pro:   4,
 };
 
 /**
@@ -748,7 +748,8 @@ export class QuillbotGrammarlyService {
   ): Response {
     const cfg = TIER_CONFIG[tier];
     const chunkSize = PARAGRAPH_CHUNK_SIZES[tier];
-    const chunks = splitIntoParagraphChunks(text, chunkSize);
+    // chunkSize === 0 means no chunking — process the whole text as one call.
+    const chunks = chunkSize === 0 ? [text] : splitIntoParagraphChunks(text, chunkSize);
 
     // Single chunk — use the simple path (one streamText call, no overhead).
     if (chunks.length === 1) {

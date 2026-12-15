@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight, Check, Coins, Copy, Download, FileText, Lock, Sparkles, X, Zap } from "lucide-react";
 import { TextUploadField } from "@/components/forms/TextUploadField";
-import { useHumanizer, type DetectorTarget } from "@/hooks/useHumanizer";
+import { useHumanizer } from "@/hooks/useHumanizer";
 import { useProfile } from "@/hooks/userProfile";
 import { type Tone } from "@/services/ai/humanizerService";
 import { exportHtmlDoc, exportMarkdown, exportPlainText } from "@/lib/clientExports";
@@ -216,7 +216,6 @@ export function HumanizerWorkspace({
   });
   const [documentId] = useState<string | null>(() => resolveInitialDocId());
   const [copied, setCopied] = useState(false);
-  const [detectorTarget, setDetectorTarget] = useState<DetectorTarget>("quillbot-grammarly");
 
   const { mutate, data, isPending, error, streamedText } = useHumanizer();
   const { data: profile } = useProfile();
@@ -227,33 +226,19 @@ export function HumanizerWorkspace({
   const quotaExceeded =
     !!error && (error as { status?: number }).status === 402;
 
-  // Modal shown when the user is out of quota. Opens automatically on a
-  // humanize attempt that hits the 402, and can be re-opened from the inline
-  // notice while quotaExceeded is still true.
   const [showQuotaModal, setShowQuotaModal] = useState(false);
 
-  // Auto-open the modal when a humanize attempt fails with 402 (quota hit).
   useEffect(() => {
     if (quotaExceeded) setShowQuotaModal(true);
   }, [quotaExceeded]);
-
-  // Task 2: Lock ZeroGPT for free users; force them off the "other" target.
-  const zeroGPTLocked = isFree;
-  useEffect(() => {
-    if (isFree && detectorTarget === "other") {
-      setDetectorTarget("quillbot-grammarly");
-    }
-  }, [isFree, detectorTarget]);
-
-  // Task 4: Conditional copy button label and behavior.
-  const isDefaultTargets = detectorTarget === "quillbot-grammarly";
 
   const handleCopy = async () => {
     if (!data?.humanizedText) return;
     await navigator.clipboard.writeText(data.humanizedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    if (isDefaultTargets) {
+    // Only redirect free users to Grammarly after copying.
+    if (isFree) {
       window.open(
         "https://www.grammarly.com/ai-detector",
         "_blank",
@@ -295,7 +280,7 @@ export function HumanizerWorkspace({
       setShowQuotaModal(true);
       return;
     }
-    mutate({ text, tone, language, documentId, detectorTarget });
+    mutate({ text, tone, language, documentId });
   };
 
   const handleExport = (format: "txt" | "md" | "doc") => {
@@ -415,76 +400,6 @@ export function HumanizerWorkspace({
               </button>
             );
           })}
-        </div>
-      </div>
-
-      {/* ── Detector target selector ── */}
-      <div className={`mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${isHomeVariant ? "shadow-indigo-100/60" : ""}`}>
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-700">Bypass Target</span>
-          {isFree ? (
-            <a href="/pricing" className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">
-              <Lock size={10} /> Upgrade to unlock ZeroGPT
-            </a>
-          ) : (
-            <span className="text-xs text-slate-400">Which tool to write past</span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {/* ── Standard humanizer / ZeroGPT ── */}
-          {zeroGPTLocked ? (
-            <button
-              disabled
-              title="Upgrade to unlock ZeroGPT bypass"
-              className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
-            >
-              <Lock size={11} className="shrink-0" />
-              {/* Generic detector icon */}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="8" cy="8" r="3" fill="currentColor" />
-              </svg>
-              ZeroGPT
-            </button>
-          ) : (
-            <button
-              onClick={() => setDetectorTarget("other")}
-              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all hover:cursor-pointer ${
-                detectorTarget === "other"
-                  ? "border-indigo-300 bg-indigo-600 text-white shadow-md shadow-indigo-100"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
-              }`}
-            >
-              {/* Generic detector icon */}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="8" cy="8" r="3" fill="currentColor" />
-              </svg>
-              ZeroGPT
-            </button>
-          )}
-
-          {/* ── QuillBot + Grammarly ── */}
-          <button
-            onClick={() => setDetectorTarget("quillbot-grammarly")}
-            className={`inline-flex items-center gap-2.5 rounded-xl border px-4 py-2 text-sm font-semibold transition-all hover:cursor-pointer ${
-              detectorTarget === "quillbot-grammarly"
-                ? "border-emerald-400 bg-emerald-600 text-white shadow-md shadow-emerald-100"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
-            }`}
-          >
-            {/* QuillBot Q mark */}
-            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${detectorTarget === "quillbot-grammarly" ? "bg-white text-emerald-600" : "bg-emerald-100 text-emerald-700"}`}>
-              Q
-            </span>
-            QuillBot
-            <span className={`mx-0.5 text-xs ${detectorTarget === "quillbot-grammarly" ? "text-emerald-200" : "text-slate-300"}`}>+</span>
-            {/* Grammarly G mark */}
-            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${detectorTarget === "quillbot-grammarly" ? "bg-white text-emerald-600" : "bg-green-100 text-green-700"}`}>
-              G
-            </span>
-            Grammarly
-          </button>
         </div>
       </div>
 
@@ -735,7 +650,7 @@ export function HumanizerWorkspace({
                       </>
                     ) : (
                       <>
-                        <Copy size={16} /> {isDefaultTargets ? "Copy and Verify" : "Copy Result"}
+                        <Copy size={16} /> {isFree ? "Copy and Verify" : "Copy"}
                       </>
                     )}
                   </button>
@@ -763,7 +678,7 @@ export function HumanizerWorkspace({
               disabled
               className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-400 opacity-50"
             >
-              <Copy size={16} /> {isDefaultTargets ? "Copy and Verify" : "Copy Result"}
+              <Copy size={16} /> {isFree ? "Copy and Verify" : "Copy"}
             </button>
           )}
 

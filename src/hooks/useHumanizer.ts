@@ -11,7 +11,6 @@ interface HumanizerPayload {
   tone: Tone;
   language?: SupportedLanguage;
   documentId?: string | null;
-  detectorTarget?: DetectorTarget;
 }
 
 type HumanizerMutationResult = HumanizerResult & { cached?: boolean };
@@ -70,12 +69,11 @@ export function useHumanizer() {
       tone,
       language,
       documentId,
-      detectorTarget = "other",
     }: HumanizerPayload): Promise<HumanizerMutationResult> => {
       const res = await fetch("/api/humanize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, tone, language, documentId, detectorTarget }),
+        body: JSON.stringify({ text, tone, language, documentId }),
       });
 
       if (res.status === 401) {
