@@ -240,7 +240,7 @@ export function HumanizerWorkspace({
     // Only redirect free users to Grammarly after copying.
     if (isFree) {
       window.open(
-        "https://www.grammarly.com/ai-detector",
+        "https://quillbot.com/docs/new",
         "_blank",
         "noopener,noreferrer",
       );
