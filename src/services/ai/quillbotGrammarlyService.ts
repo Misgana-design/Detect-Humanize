@@ -535,7 +535,7 @@ Output ONLY the rewritten text as plain text. Do not wrap it in JSON or markdown
 // Paragraphs per chunk by tier. Each chunk is a group of whole paragraphs
 // processed as one AI call, so sentence boundaries are never cut mid-paragraph.
 const PARAGRAPH_CHUNK_SIZES: Record<HumanizerTier, number> = {
-  free:  0,
+  free:  2,
   basic: 3,
   pro:   4,
 };
