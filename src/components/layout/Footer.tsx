@@ -11,6 +11,8 @@ const footerLinks = {
   ],
   Resources: [
     { href: "/blog",       label: "Blog"        },
+    { href: "/writing-guides", label: "Writing guides" },
+    { href: "/languages",     label: "Languages"     },
     { href: "/tools",      label: "Comparisons" },
     { href: "/use-cases",  label: "Use Cases"   },
     { href: "/faq",        label: "FAQ"         },
@@ -68,3 +70,4 @@ export default function Footer() {
     </footer>
   );
 }
+

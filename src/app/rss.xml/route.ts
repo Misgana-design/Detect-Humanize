@@ -1,22 +1,49 @@
+import { siteConfig } from "@/lib/site";
+import { blogPosts } from "@/lib/seo-content";
+import { writingGuidePath, writingTopics } from "@/lib/writing-topics";
+import { languagePagePath, languagePages } from "@/lib/pseo/language-pages";
+
 export const dynamic = "force-static";
 
+function escapeXml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 export async function GET() {
-  const host = process.env.NEXT_PUBLIC_SITE_URL || "https://texthumanica.com";
-  const items = [
-    {
-      title: "AI Humanizer — Rewrite AI Text Naturally",
-      link: `${host}/`,
-      description: "Humanize AI text and rewrite ChatGPT drafts into natural, polished writing.",
-      pubDate: new Date("2026-10-01"),
-    },
-  ];
+  const host = siteConfig.url;
+
+  const blogItems = blogPosts.map((post) => ({
+    title: post.title,
+    link: `${host}/blog/${post.slug}`,
+    description: post.description,
+    pubDate: new Date(post.updatedAt),
+  }));
+
+  const guideItems = writingTopics.slice(0, 30).map((topic) => ({
+    title: topic.h1,
+    link: `${host}${writingGuidePath(topic.slug)}`,
+    description: topic.description,
+    pubDate: new Date(),
+  }));
+
+  const languageItems = languagePages.slice(0, 15).map((page) => ({
+    title: page.h1,
+    link: `${host}${languagePagePath(page.slug)}`,
+    description: page.description,
+    pubDate: new Date(),
+  }));
+
+  const items = [...blogItems, ...guideItems, ...languageItems];
 
   const rss = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
   <channel>
-    <title>Text Humanica</title>
+    <title>${escapeXml(siteConfig.name)}</title>
     <link>${host}</link>
-    <description>AI humanizer and detector guides, comparisons, and tutorials.</description>
+    <description>${escapeXml(siteConfig.description)}</description>
     ${items
       .map(
         (item) => `
@@ -25,6 +52,7 @@ export async function GET() {
       <link>${item.link}</link>
       <description><![CDATA[${item.description}]]></description>
       <pubDate>${item.pubDate.toUTCString()}</pubDate>
+      <guid>${item.link}</guid>
     </item>`,
       )
       .join("")}

@@ -1071,6 +1071,44 @@ export function HomePageClient() {
         </div>
       </section>
 
+      {/* pSEO hubs */}
+      <section className="bg-white py-16">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-indigo-600">
+              GUIDES
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+              One guide per reader, per language
+            </h2>
+            <p className="mt-3 text-base text-slate-500">
+              The same three editing jobs, tailored to students, researchers, marketers, and 20
+              other audiences, plus 13 languages with their own script and register notes.
+            </p>
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href="/writing-guides"
+                className="rounded-2xl border border-indigo-200 px-6 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+              >
+                Browse writing guides
+              </Link>
+              <Link
+                href="/languages"
+                className="rounded-2xl border border-indigo-200 px-6 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+              >
+                Browse language guides
+              </Link>
+              <Link
+                href="/tools"
+                className="rounded-2xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Compare detectors and humanizers
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="py-20">
         <div className="container mx-auto px-4">

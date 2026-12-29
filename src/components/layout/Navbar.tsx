@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpenText, LayoutDashboard, Menu, Sparkles, Tags, X } from "lucide-react";
+import { BookOpenText, Languages, LayoutDashboard, Menu, Sparkles, Tags, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ProfileMenu } from "@/components/auth/ProfileMenu";
 import { createClient } from "@/lib/supabase/client";
@@ -11,8 +11,9 @@ import { Brand } from "./Brand";
 
 const navLinks = [
   { name: "Humanizer", href: "/", icon: Sparkles, scrollTo: "humanizer" },
-  { name: "Pricing",   href: "/pricing", icon: Tags },
-  { name: "Blog",      href: "/blog",    icon: BookOpenText },
+  { name: "Pricing",   href: "/pricing",   icon: Tags },
+  { name: "Guides",    href: "/writing-guides", icon: BookOpenText },
+  { name: "Languages", href: "/languages", icon: Languages },
 ];
 
 export default function Navbar() {
